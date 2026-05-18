@@ -1,0 +1,29 @@
+@startuml C4_Context_PriceList
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+LAYOUT_WITH_LEGEND()
+
+title To Be - контекст системы генерации B2B прайс-листов
+
+Person(b2b, "B2B-клиент", "Скачивает свой персональный прайс-лист")
+Person_Ext(ops, "DevOps / Поддержка", "Следит за статусом джоба, разбирает инциденты")
+
+System_Boundary(k8s, "Kubernetes (облако магазина)") {
+    System(cronjob, "Price-list Generator", "K8s CronJob, ежедневно в 06:00.\nСобирает данные из БД и формирует персональные CSV/XLS")
+    SystemDb(pg, "БД прайс-листов", "PostgreSQL.\nТаблицы: products, categories, clients, client_prices")
+    System(monitor, "Мониторинг и логи", "Prometheus + Grafana + Loki\n(kube-state-metrics для статуса Job)")
+}
+
+System_Ext(s3, "Объектное хранилище", "S3 / MinIO.\nХранит файлы по префиксу client_id/date.csv")
+System_Ext(notifier, "Notification Service", "Email / Slack - успех или ошибка джоба")
+
+Rel(cronjob, pg, "SELECT с JOIN по 4 таблицам", "JDBC / TLS")
+Rel(cronjob, s3, "Загружает CSV/XLS-файл по клиенту", "S3 API / HTTPS")
+Rel(cronjob, notifier, "Шлёт событие success/failure", "HTTPS")
+Rel(cronjob, monitor, "Экспортирует метрики и логи (stdout)", "Prometheus pull / Loki push")
+
+Rel(b2b, s3, "Скачивает свой прайс-лист (presigned URL)", "HTTPS")
+Rel(ops, monitor, "Смотрит дашборды и алерты", "HTTPS")
+Rel(notifier, ops, "Алерт о падении джоба", "Email / Slack")
+
+@enduml

@@ -1,0 +1,28 @@
+services:
+  airflow:
+    image: apache/airflow:2.9.3
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+      # стабильный fernet-key, чтобы метаданные SQLite переживали рестарт без warning'ов
+      AIRFLOW__CORE__FERNET_KEY: 'fLQ8m9c5Zs7yT2x1Vn4uG6jH3kP0qWdR8sB1aN5oY7E='
+    command:
+      - bash
+      - -c
+      - |
+        set -e
+        airflow db migrate
+        airflow users create \
+          --username admin --password admin \
+          --firstname Admin --lastname User \
+          --role Admin --email admin@example.com || true
+        airflow scheduler &
+        exec airflow webserver
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+    user: "${AIRFLOW_UID:-50000}:0"
+    restart: unless-stopped

@@ -1,0 +1,18 @@
+v.borisov@MacBook-Pro initial % curl -s http://localhost:8080/actuator/prometheus | grep spring_batch_job
+# HELP spring_batch_job_active_seconds Active jobs
+# TYPE spring_batch_job_active_seconds summary
+spring_batch_job_active_seconds_count{application="batch-processing",spring_batch_job_active_name="importProductJob"} 0
+spring_batch_job_active_seconds_sum{application="batch-processing",spring_batch_job_active_name="importProductJob"} 0.0
+# HELP spring_batch_job_active_seconds_max Active jobs
+# TYPE spring_batch_job_active_seconds_max gauge
+spring_batch_job_active_seconds_max{application="batch-processing",spring_batch_job_active_name="importProductJob"} 0.0
+# HELP spring_batch_job_launch_count_total Job launch count
+# TYPE spring_batch_job_launch_count_total counter
+spring_batch_job_launch_count_total{application="batch-processing"} 1.0
+# HELP spring_batch_job_seconds
+# TYPE spring_batch_job_seconds summary
+spring_batch_job_seconds_count{application="batch-processing",error="none",spring_batch_job_name="importProductJob",spring_batch_job_status="COMPLETED"} 1
+spring_batch_job_seconds_sum{application="batch-processing",error="none",spring_batch_job_name="importProductJob",spring_batch_job_status="COMPLETED"} 0.057050542
+# HELP spring_batch_job_seconds_max
+# TYPE spring_batch_job_seconds_max gauge
+spring_batch_job_seconds_max{application="batch-processing",error="none",spring_batch_job_name="importProductJob",spring_batch_job_status="COMPLETED"} 0.057050542

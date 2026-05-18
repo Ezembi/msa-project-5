@@ -1,0 +1,12 @@
+v.borisov@MacBook-Pro initial % docker logs batch-client
+[client] waiting for app at http://app:8080/actuator/health (timeout=120s)
+[client] app not ready yet, retrying in 3s...
+[client] app not ready yet, retrying in 3s...
+[client] app is up. Will trigger POST http://app:8080/jobs/import-products (2 times)
+[client] === call #1 ===
+[client] http_code=200
+[client] response: {"jobName":"importProductJob","executionId":1,"status":"COMPLETED","exitCode":"COMPLETED"}
+[client] === call #2 ===
+[client] http_code=200
+[client] response: {"jobName":"importProductJob","executionId":2,"status":"COMPLETED","exitCode":"COMPLETED"}
+[client] done

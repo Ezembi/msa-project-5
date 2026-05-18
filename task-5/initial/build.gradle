@@ -15,12 +15,12 @@ repositories {
 
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-batch'
-//	runtimeOnly 'org.hsqldb:hsqldb'
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation("org.postgresql:postgresql:42.2.5")
 
 	implementation 'io.micrometer:micrometer-tracing-bridge-brave'
 	implementation "net.logstash.logback:logstash-logback-encoder:8.1"
-	runtimeOnly 'com.mysql:mysql-connector-j'
 	runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
 
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
@@ -29,5 +29,8 @@ dependencies {
 
 test {
 	useJUnitPlatform()
+}
 
+jar {
+	enabled = false
 }

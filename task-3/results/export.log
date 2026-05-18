@@ -1,0 +1,21 @@
+v.borisov@MacBook-Pro task-3 % kubectl logs -n logistics job/shipments-export-manual
+[2026-05-17T09:12:33+00:00] Starting shipments export
+[2026-05-17T09:12:33+00:00] Source: postgres://exporter@postgres:5432/logistics
+[2026-05-17T09:12:33+00:00] Target: /data/shipments_2026-05-17_09-12-33.csv
+COPY 1000
+[2026-05-17T09:12:33+00:00] Export finished, rows: 1000, size: 78148 bytes, file: /data/shipments_2026-05-17_09-12-33.csv
+
+...
+
+v.borisov@MacBook-Pro task-3 % kubectl create job --from=cronjob/shipments-export demo-run -n logistics
+job.batch/demo-run created
+v.borisov@MacBook-Pro task-3 % kubectl get jobs -n logistics
+NAME                      STATUS     COMPLETIONS   DURATION   AGE
+demo-run                  Complete   1/1           4s         7s
+shipments-export-manual   Complete   1/1           3s         7m55s
+v.borisov@MacBook-Pro task-3 % kubectl logs -n logistics job/demo-run
+[2026-05-17T09:20:21+00:00] Starting shipments export
+[2026-05-17T09:20:21+00:00] Source: postgres://exporter@postgres:5432/logistics
+[2026-05-17T09:20:21+00:00] Target: /data/shipments_2026-05-17_09-20-21.csv
+COPY 1000
+[2026-05-17T09:20:21+00:00] Export finished, rows: 1000, size: 78148 bytes, file: /data/shipments_2026-05-17_09-20-21.csv
