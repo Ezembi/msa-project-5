@@ -1,0 +1,58 @@
+@startuml C4_Container_SpringBatch_Observability
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+
+title To Be - архитектура ETL-обработки со Spring Batch + Observability (Prometheus / Grafana / ELK)
+
+Person(warehouse, "Сотрудник склада", "Загружает CSV-отчёт по остаткам через ERP")
+Person_Ext(devops, "DevOps / SRE", "Следит за дашбордами и алертами, разбирает падения Job-ов")
+
+System_Boundary(monolith_boundary, "Монолит TradeWare (существующий)") {
+    Container(erp_ui, "ERP UI", "Angular", "Принимает CSV от пользователя, отображает статус")
+    Container(monolith_api, "Монолит-API", "Java 11 / WildFly", "Валидирует формат, сохраняет в GCS, триггерит обработку")
+}
+
+System_Boundary(k8s_boundary, "Kubernetes (GCP / GKE)") {
+
+    Container(batch_app, "Spring Batch ETL", "Java 17 / Spring Boot 3.5 / Spring Batch 5 / Actuator + Micrometer", "Читает CSV, обогащает из loyality_data, пишет в products. Экспортирует /actuator/prometheus (метрики JVM, Spring Batch, HikariCP). Пишет JSON-логи в stdout (logstash-logback-encoder)")
+    ContainerDb(pg, "PostgreSQL", "Cloud SQL", "Схема BATCH_* (JobRepository) + доменные products, loyality_data")
+
+    System_Boundary(monitoring_boundary, "Мониторинг и алертинг") {
+        Container(prometheus, "Prometheus", "prom/prometheus", "Scrape /actuator/prometheus каждые 5 c. Хранит time-series метрики")
+        Container(grafana, "Grafana", "grafana/grafana", "Дашборды по Spring Batch (read/process/write, длительность step, статус job, JVM, HikariCP). Alerting на FAILED-джобы и heap > 80%")
+    }
+
+    System_Boundary(logging_boundary, "Централизованное логирование (ELK)") {
+        Container(filebeat, "Filebeat", "elastic/filebeat", "Читает docker stdout логи только контейнера batch-processing. Отправляет в Logstash")
+        Container(logstash, "Logstash", "elastic/logstash", "Парсит JSON-логи из logback, обогащает container metadata, кладёт в индекс batch-processing-YYYY.MM.dd")
+        ContainerDb(elasticsearch, "Elasticsearch", "elastic/elasticsearch", "Хранит логи, индексирует по тексту и полям level/logger/app")
+        Container(kibana, "Kibana", "elastic/kibana", "UI поиска и аналитики логов: фильтр по уровню, поиск по тексту, корреляция по traceId")
+    }
+}
+
+System_Ext(gcs, "Google Cloud Storage", "Хранилище входных CSV-отчётов")
+System_Ext(notifier, "Notification channel", "Slack / Email / TG - канал доставки алертов из Grafana")
+
+Rel(warehouse, erp_ui, "Загружает CSV-отчёт", "HTTPS")
+Rel(erp_ui, monolith_api, "POST /api/uploads", "HTTPS")
+Rel(monolith_api, gcs, "Сохраняет CSV", "GCS API")
+Rel(monolith_api, batch_app, "Триггерит Job (Pub/Sub или K8s API)", "HTTPS")
+
+Rel(batch_app, gcs, "Читает CSV (FlatFileItemReader)", "GCS API")
+Rel(batch_app, pg, "Обогащение из loyality_data + batch INSERT в products + метаданные в BATCH_*", "JDBC")
+
+Rel(prometheus, batch_app, "Scrape /actuator/prometheus", "HTTP")
+Rel(grafana, prometheus, "PromQL-запросы", "HTTP")
+Rel(grafana, notifier, "Alerts (FAILED Job, Heap>80%)", "HTTPS / webhook")
+
+Rel(filebeat, batch_app, "Читает stdout через docker.sock", "файловая система")
+Rel(filebeat, logstash, "Шлёт события", "Beats")
+Rel(logstash, elasticsearch, "Index batch-processing-*", "HTTP")
+Rel(kibana, elasticsearch, "Поиск/агрегации", "HTTP")
+
+Rel(devops, grafana, "Дашборды и алерты", "HTTPS")
+Rel(devops, kibana, "Discover / поиск логов", "HTTPS")
+Rel(notifier, devops, "Push-уведомление", "Slack / Email")
+
+@enduml

@@ -1,0 +1,42 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: shipments-export-manual
+  namespace: logistics
+  labels:
+    app: shipments-export
+    run-type: manual
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: shipments-export
+        run-type: manual
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: exporter
+          image: shipments-exporter:1.0
+          imagePullPolicy: Never
+          env:
+            - name: POSTGRES_HOST
+              value: "postgres"
+            - name: POSTGRES_PORT
+              value: "5432"
+            - name: POSTGRES_DB
+              value: "logistics"
+            - name: POSTGRES_USER
+              value: "exporter"
+            - name: POSTGRES_PASSWORD
+              value: "exporter-pass"
+            - name: OUTPUT_DIR
+              value: "/data"
+          volumeMounts:
+            - name: exports
+              mountPath: /data
+      volumes:
+        - name: exports
+          persistentVolumeClaim:
+            claimName: exports-pvc

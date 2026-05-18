@@ -1,0 +1,64 @@
+complete-app-1         |
+complete-app-1         |   .   ____          _            __ _ _
+complete-app-1         |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+complete-app-1         | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+complete-app-1         |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+complete-app-1         |   '  |____| .__|_| |_|_| |_\__, | / / / /
+complete-app-1         |  =========|_|==============|___/=/_/_/_/
+complete-app-1         |
+complete-app-1         |  :: Spring Boot ::                (v3.5.3)
+complete-app-1         |
+complete-postgresdb-1  | waiting for server to start....2026-05-17 11:10:58.070 UTC [52] LOG:  starting PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+complete-postgresdb-1  | 2026-05-17 11:10:58.071 UTC [52] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+complete-postgresdb-1  | 2026-05-17 11:10:58.079 UTC [58] LOG:  database system was shut down at 2026-05-17 11:10:57 UTC
+complete-postgresdb-1  | 2026-05-17 11:10:58.084 UTC [52] LOG:  database system is ready to accept connections
+complete-app-1         | 2026-05-17T11:10:58.090Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.19 with PID 1 (/app/app.jar started by root in /app)
+complete-app-1         | 2026-05-17T11:10:58.092Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+complete-postgresdb-1  |  done
+complete-postgresdb-1  | server started
+complete-postgresdb-1  | CREATE DATABASE
+complete-postgresdb-1  |
+complete-postgresdb-1  |
+complete-postgresdb-1  | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+complete-postgresdb-1  |
+complete-postgresdb-1  | waiting for server to shut down...2026-05-17 11:10:58.288 UTC [52] LOG:  received fast shutdown request
+complete-postgresdb-1  | .2026-05-17 11:10:58.292 UTC [52] LOG:  aborting any active transactions
+complete-postgresdb-1  | 2026-05-17 11:10:58.296 UTC [52] LOG:  background worker "logical replication launcher" (PID 61) exited with exit code 1
+complete-postgresdb-1  | 2026-05-17 11:10:58.296 UTC [56] LOG:  shutting down
+complete-postgresdb-1  | 2026-05-17 11:10:58.297 UTC [56] LOG:  checkpoint starting: shutdown immediate
+complete-postgresdb-1  | 2026-05-17 11:10:58.335 UTC [56] LOG:  checkpoint complete: wrote 943 buffers (5.8%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.018 s, sync=0.018 s, total=0.039 s; sync files=303, longest=0.006 s, average=0.001 s; distance=4352 kB, estimate=4352 kB; lsn=0/1B9FBB8, redo lsn=0/1B9FBB8
+complete-postgresdb-1  | 2026-05-17 11:10:58.360 UTC [52] LOG:  database system is shut down
+complete-postgresdb-1  |  done
+complete-postgresdb-1  | server stopped
+complete-postgresdb-1  |
+complete-postgresdb-1  | PostgreSQL init process complete; ready for start up.
+complete-postgresdb-1  |
+complete-postgresdb-1  | 2026-05-17 11:10:58.415 UTC [1] LOG:  starting PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+complete-postgresdb-1  | 2026-05-17 11:10:58.415 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+complete-postgresdb-1  | 2026-05-17 11:10:58.415 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+complete-postgresdb-1  | 2026-05-17 11:10:58.417 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+complete-postgresdb-1  | 2026-05-17 11:10:58.425 UTC [74] LOG:  database system was shut down at 2026-05-17 11:10:58 UTC
+complete-postgresdb-1  | 2026-05-17 11:10:58.430 UTC [1] LOG:  database system is ready to accept connections
+complete-app-1         | 2026-05-17T11:10:58.487Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+complete-app-1         | 2026-05-17T11:10:58.608Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@48284d0e
+complete-app-1         | 2026-05-17T11:10:58.609Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+complete-app-1         | 2026-05-17T11:10:58.774Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 0.913 seconds (process running for 1.149)
+complete-app-1         | 2026-05-17T11:10:58.776Z  INFO 1 --- [           main] o.s.b.a.b.JobLauncherApplicationRunner   : Running default command line with: []
+complete-app-1         | 2026-05-17T11:10:58.795Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{}]
+complete-app-1         | 2026-05-17T11:10:58.809Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [step1]
+complete-app-1         | 2026-05-17T11:10:58.823Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Transforming (Product[productId=1, productSku=20001, productName=hammer, productAmount=45, productData=Loyality_off]) into (Product[productId=1, productSku=20001, productName=hammer, productAmount=45, productData=Loyality_on])
+complete-app-1         | 2026-05-17T11:10:58.826Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Transforming (Product[productId=2, productSku=30001, productName=sink, productAmount=20, productData=Loyality_off]) into (Product[productId=2, productSku=30001, productName=sink, productAmount=20, productData=Loyality_on])
+complete-app-1         | 2026-05-17T11:10:58.827Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Transforming (Product[productId=3, productSku=40001, productName=roof_shell, productAmount=256, productData=Loyality_on]) into (Product[productId=3, productSku=40001, productName=roof_shell, productAmount=256, productData=Loyality_on])
+complete-app-1         | 2026-05-17T11:10:58.835Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Transforming (Product[productId=4, productSku=50001, productName=priming, productAmount=67, productData=Loyality_off]) into (Product[productId=4, productSku=50001, productName=priming, productAmount=67, productData=Loyality_on])
+complete-app-1         | 2026-05-17T11:10:58.836Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Transforming (Product[productId=5, productSku=60001, productName=clapboard, productAmount=120, productData=Loyality_on]) into (Product[productId=5, productSku=60001, productName=clapboard, productAmount=120, productData=Loyality_on])
+complete-app-1         | 2026-05-17T11:10:58.839Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [step1] executed in 29ms
+complete-app-1         | 2026-05-17T11:10:58.843Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : !!! JOB FINISHED! Time to verify the results
+complete-app-1         | 2026-05-17T11:10:58.844Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Transformed <Product[productId=1, productSku=20001, productName=hammer, productAmount=45, productData=Loyality_on]> in the database.
+complete-app-1         | 2026-05-17T11:10:58.844Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Transformed <Product[productId=2, productSku=30001, productName=sink, productAmount=20, productData=Loyality_on]> in the database.
+complete-app-1         | 2026-05-17T11:10:58.844Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Transformed <Product[productId=3, productSku=40001, productName=roof_shell, productAmount=256, productData=Loyality_on]> in the database.
+complete-app-1         | 2026-05-17T11:10:58.844Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Transformed <Product[productId=4, productSku=50001, productName=priming, productAmount=67, productData=Loyality_on]> in the database.
+complete-app-1         | 2026-05-17T11:10:58.844Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Transformed <Product[productId=5, productSku=60001, productName=clapboard, productAmount=120, productData=Loyality_on]> in the database.
+complete-app-1         | 2026-05-17T11:10:58.847Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{}] and the following status: [COMPLETED] in 42ms
+complete-app-1         | 2026-05-17T11:10:58.850Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+complete-app-1         | 2026-05-17T11:10:58.871Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+complete-app-1 exited with code 0

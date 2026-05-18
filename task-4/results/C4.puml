@@ -1,0 +1,42 @@
+@startuml C4_Container_SpringBatch_ETL
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+
+title To Be - архитектура ETL-обработки отчёта по остаткам со Spring Batch
+
+Person(warehouse, "Сотрудник склада", "Загружает CSV-отчёт по остаткам через ERP")
+Person_Ext(devops, "DevOps / Поддержка", "Следит за Job-ами, разбирает падения")
+
+System_Boundary(monolith_boundary, "Монолит TradeWare (существующий)") {
+    Container(erp_ui, "ERP UI", "Angular + WebSockets", "Принимает CSV от пользователя, отображает статус обработки")
+    Container(monolith_api, "Монолит-API", "Java 11 / WildFly", "Валидирует формат, сохраняет файл в GCS, регистрирует задачу на обработку")
+}
+
+System_Boundary(k8s_boundary, "Kubernetes (GCP / GKE) - целевая инфраструктура") {
+    Container(batch_app, "Spring Batch ETL-приложение", "Java 17 / Spring Boot 3.5 / Spring Batch 5", "Запускается CronJob'ом или по триггеру")
+    Container(cronjob, "K8s CronJob / Trigger", "kubernetes batch/v1", "Плановый прогон + on-demand запуск по событию из монолита")
+    ContainerDb(pg, "PostgreSQL", "PostgreSQL 15 (Cloud SQL)", "Схема BATCH_* - JobRepository.\nТаблицы products, loyality_data - доменные данные")
+    Container(monitor, "Мониторинг и логи", "Prometheus + Grafana + Loki", "Метрики Job (read/write/skip/duration), логи stdout, алерты по падениям")
+}
+
+System_Ext(gcs, "Google Cloud Storage", "Хранилище входных CSV-отчётов по остаткам")
+System_Ext(notifier, "Notification Service", "Email / Slack - алерты о падениях Job")
+
+Rel(warehouse, erp_ui, "Загружает CSV-отчёт", "HTTPS")
+Rel(erp_ui, monolith_api, "POST /api/uploads", "HTTPS")
+Rel(monolith_api, gcs, "Сохраняет CSV", "GCS API / HTTPS")
+Rel(monolith_api, cronjob, "Триггерит Job (Pub/Sub или K8s API)", "HTTPS")
+
+Rel(cronjob, batch_app, "Создаёт pod / стартует Job", "kubelet")
+Rel(batch_app, gcs, "Читает CSV (FlatFileItemReader)", "GCS API / HTTPS")
+Rel(batch_app, pg, "1) Обогащение из loyality_data (ItemProcessor)\n2) Batch INSERT в products (JdbcBatchItemWriter)\n3) Запись метаданных Job в BATCH_*", "JDBC / TLS")
+
+Rel(batch_app, monitor, "Метрики Micrometer + логи stdout", "Prometheus pull / Loki push")
+Rel(batch_app, notifier, "Событие success/failure (опционально)", "HTTPS")
+
+Rel(devops, monitor, "Дашборды и алерты", "HTTPS")
+Rel(notifier, devops, "Алерт о падении Job", "Email / Slack")
+Rel(erp_ui, monolith_api, "Опрашивает статус обработки", "WebSocket")
+
+@enduml

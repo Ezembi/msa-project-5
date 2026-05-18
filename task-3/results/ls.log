@@ -1,0 +1,11 @@
+/ # ls -lh /data
+total 80K
+-rw-r--r--    1 root     root       76.3K May 17 09:12 shipments_2026-05-17_09-12-33.csv
+/ # head -5 /data/shipments_*.csv
+id,shipment_code,origin_city,destination_city,status,weight_kg,created_at
+1,SH-000001,SPb,Kazan,CREATED,805.92,2026-05-15 05:08:22.28121+00
+2,SH-000002,Kazan,Novosibirsk,DELIVERED,964.39,2026-05-12 11:32:37.212457+00
+3,SH-000003,Yekaterinburg,Vladivostok,CREATED,636.06,2026-05-11 18:09:32.29809+00
+4,SH-000004,Sochi,Novosibirsk,IN_TRANSIT,200.95,2026-05-12 12:36:47.907815+00
+/ # wc -l /data/shipments_*.csv
+1001 /data/shipments_2026-05-17_09-12-33.csv

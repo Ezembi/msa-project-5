@@ -1,0 +1,3 @@
+v.borisov@MacBook-Pro task-3 % kubectl get cronjob -n logistics
+NAME               SCHEDULE     TIMEZONE        SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+shipments-export   0 20 * * *   Europe/Moscow   False     0        <none>          8m7s

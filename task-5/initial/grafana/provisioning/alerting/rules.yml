@@ -1,0 +1,117 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: batch-processing-rules
+    folder: BatchProcessing
+    interval: 1m
+    rules:
+      - uid: batch-job-failed
+        title: Spring Batch Job FAILED
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: PBFA97CFB590B2093
+            model:
+              refId: A
+              expr: sum(spring_batch_job_seconds_count{application="batch-processing", status="FAILED"})
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              reducer: last
+              expression: A
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              conditions:
+                - evaluator:
+                    params: [0]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [B]
+                  reducer:
+                    type: last
+                  type: query
+              expression: B
+        noDataState: NoData
+        execErrState: Alerting
+        for: 1m
+        annotations:
+          summary: "Spring Batch Job упал (status=FAILED)"
+          description: "За последние 10 минут есть запуски Job со status=FAILED. Проверьте логи приложения в Kibana и Step-метрики в Grafana."
+        labels:
+          severity: critical
+          team: batch-platform
+
+      - uid: batch-jvm-heap-high
+        title: JVM Heap > 80% (batch-processing)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: PBFA97CFB590B2093
+            model:
+              refId: A
+              expr: 100 * sum(jvm_memory_used_bytes{application="batch-processing", area="heap"}) / sum(jvm_memory_max_bytes{application="batch-processing", area="heap"})
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              reducer: last
+              expression: A
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              conditions:
+                - evaluator:
+                    params: [80]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [B]
+                  reducer:
+                    type: last
+                  type: query
+              expression: B
+        noDataState: NoData
+        execErrState: Alerting
+        for: 2m
+        annotations:
+          summary: "JVM Heap > 80% на batch-processing"
+          description: "Использование heap у batch-processing держится выше 80% более 2 минут. Возможна утечка памяти или слишком большой chunk size."
+        labels:
+          severity: warning
+          team: batch-platform

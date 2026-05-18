@@ -1,0 +1,38 @@
+filebeat.inputs:
+  - type: container
+    paths:
+      - /usr/share/dockerlogs/data/*/*.log
+    # Filebeat собирает логи только с контейнера batch-processing, чтобы в ES не текли
+    # системные логи от postgres, prometheus, grafana и пр.
+    stream: stdout
+    exclude_files: ['\.gz$']
+    ignore_older: 10m
+
+processors:
+  - add_docker_metadata:
+      host: "unix:///var/run/docker.sock"
+  - drop_event:
+      when:
+        not:
+          equals:
+            container.name: "batch-processing"
+  - drop_fields:
+      fields:
+        - "container.labels.io_buildpacks_build_metadata"
+        - "container.labels.io_buildpacks_lifecycle_metadata"
+        - "container.labels.io_buildpacks_stack_id"
+      ignore_missing: true
+
+filebeat.config.modules:
+  path: ${path.config}/modules.d/*.yml
+  reload.enabled: false
+
+output.logstash:
+  hosts: ["logstash:5044"]
+
+logging.level: info
+logging.to_files: false
+logging.to_syslog: false
+logging.metrics.enabled: false
+
+ssl.verification_mode: none

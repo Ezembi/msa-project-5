@@ -1,0 +1,22 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: default-log-receiver
+    receivers:
+      - uid: default-log-uid
+        type: webhook
+        settings:
+          # В POC выводим алерты в лог Grafana через webhook на встроенный test-endpoint.
+          # В проде заменить на Slack/Telegram/Email-канал.
+          url: http://localhost:3000/api/health
+          httpMethod: POST
+        disableResolveMessage: false
+
+policies:
+  - orgId: 1
+    receiver: default-log-receiver
+    group_by: ['grafana_folder', 'alertname']
+    group_wait: 10s
+    group_interval: 1m
+    repeat_interval: 5m
